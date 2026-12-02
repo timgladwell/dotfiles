@@ -7,8 +7,8 @@ alias ls='ls -lah --color=auto'
 # aren't broken by injected signature lines.
 
 # log: signature status + files changed (overrides oh-my-zsh's plain --stat glg)
-alias glg='git log --show-signature --stat'
-alias glgp='git log --show-signature --stat --patch'
+alias glg='git log --show-signature --stat --topo-order'
+alias glgp='git log --show-signature --stat --topo-order --patch'
 
 # Re-sign the unsigned commits at the tip. Same call on main or a feature branch.
 # On a feature branch it scans the whole branch (back to the base branch), so it
