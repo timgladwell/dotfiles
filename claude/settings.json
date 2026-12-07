@@ -82,6 +82,16 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.dotfiles/claude/keep-awake.sh busy \"$PPID\""
+          }
+        ]
+      }
     ]
   },
   "effortLevel": "medium",
