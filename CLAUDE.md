@@ -80,6 +80,13 @@ When making changes that affect either of these, verify the change works on both
 | `claude/CLAUDE.md` | `~/.claude/CLAUDE.md` | Both |
 | `claude/mcp-grafana.sh` | `~/.claude/mcp-grafana.sh` | macOS only |
 
+The list itself lives in `links.zsh`, sourced by both `install.sh` (which
+creates the links) and `.zshrc` (which prints a yellow warning at startup when a
+target no longer resolves to the repo). Apps that save config by writing a new
+file replace the symlink, and the file then silently stops tracking the repo —
+iTerm2's Claude integration did this to `~/.claude/settings.json`. Add new
+links to `links.zsh`, not `install.sh`.
+
 ## Machine-local config (untracked)
 
 `~/.gitconfig_local` holds machine-specific git config (signing keys on the MacBook). It is not symlinked by `install.sh` — it must be created manually on each machine. The base `.gitconfig` pulls it in via `[include]`; git silently ignores a missing file, so servers work without it. Setup instructions are in README.
@@ -104,7 +111,7 @@ Use OS detection rather than hardcoding platform assumptions. Prefer file/comman
 [[ "$OSTYPE" == darwin* ]] && ...
 ```
 
-`install.sh` has `IS_MAC` / `IS_LINUX` boolean vars for guarding platform-specific symlinks and setup steps.
+`install.sh` has `IS_MAC` / `IS_LINUX` boolean vars for guarding platform-specific setup steps. Platform-specific symlinks are guarded in `links.zsh`.
 
 ## Security rules
 

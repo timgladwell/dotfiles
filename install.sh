@@ -40,27 +40,6 @@ fi
 # Dotfiles directory
 DOTFILES_DIR="$HOME/.dotfiles"
 
-# Array of filepath pairs: "source_in_repo:target_location"
-# Source paths are relative to $DOTFILES_DIR
-# Target paths should be absolute (use $HOME) or relative to home
-filepath_pairs=(
-    "zsh/.zshrc:$HOME/.zshrc"
-    "zsh/.zprofile:$HOME/.zprofile"
-    "git/.gitconfig:$HOME/.gitconfig"
-    "git/.gitignore_global:$HOME/.gitignore_global"
-    "oh-my-zsh-custom/aliases.zsh:$HOME/.oh-my-zsh/custom/aliases.zsh"
-    "tmux/.tmux.conf:$HOME/.tmux.conf"
-    "claude/settings.json:$HOME/.claude/settings.json"
-    "claude/statusline-command.sh:$HOME/.claude/statusline-command.sh"
-    "claude/CLAUDE.md:$HOME/.claude/CLAUDE.md"
-)
-
-# macOS-only symlinks. The Grafana MCP launcher reads its token from 1Password,
-# which the servers do not have.
-if $IS_MAC; then
-    filepath_pairs+=("claude/mcp-grafana.sh:$HOME/.claude/mcp-grafana.sh")
-fi
-
 echo "Starting dotfiles symlink installation..."
 echo "Dotfiles directory: $DOTFILES_DIR"
 echo ""
@@ -71,8 +50,10 @@ if [ ! -d "$DOTFILES_DIR" ]; then
     exit 1
 fi
 
+source "$DOTFILES_DIR/links.zsh"
+
 # Process each filepath pair
-for pair in "${filepath_pairs[@]}"; do
+for pair in "${dotfile_links[@]}"; do
     # Split the pair into source and target
     IFS=':' read -r source target <<< "$pair"
     
