@@ -10,6 +10,11 @@ event=$1 pid=$2
 [ -n "$pid" ] || exit 0
 lease_min=30 # a subagent with no hook activity for this long counts as dead
 dir="${TMPDIR:-/tmp}/claude-keep-awake/$pid"
+# A killed session never sends SessionEnd: drop state for any claude pid that's gone.
+for d in "${dir%/*}"/*/; do
+  p=${d%/}; p=${p##*/}
+  kill -0 "$p" 2>/dev/null || rm -rf "$d"
+done
 mkdir -p "$dir"
 input=$(cat)
 agent=$(jq -r '.agent_id // empty' <<<"$input" 2>/dev/null)
@@ -23,12 +28,13 @@ case $event in
   end) rm -rf "$dir" ;;
 esac
 
-# Background Bash outlives the turn and has no completion hook, so the command
-# holds its own assertion for as long as its shell ($$ at run time) lives.
+# Background Bash and Monitor watches outlive the turn and have no completion
+# hook, so the command holds its own assertion for as long as its shell ($$ at run time) lives.
 # Prepending rather than wrapping in `bash -c` keeps the user's shell, its
 # functions and aliases, and needs no requoting.
 if [ "$event" = busy ]; then
-  jq -c 'select(.hook_event_name == "PreToolUse" and .tool_name == "Bash" and .tool_input.run_in_background == true
+  jq -c 'select(.hook_event_name == "PreToolUse"
+                and ((.tool_name == "Bash" and .tool_input.run_in_background == true) or .tool_name == "Monitor")
                 and (.tool_input.command | startswith("caffeinate ") | not))
          | {hookSpecificOutput: {hookEventName: "PreToolUse",
             updatedInput: (.tool_input + {command:
@@ -39,6 +45,8 @@ fi
 # Subagents that died without SubagentStop stop counting once their lease lapses.
 find "$dir" -name 'sub.*' -mmin +"$lease_min" -delete 2>/dev/null
 
+# Matches by command line, so it also kills a `caffeinate -i -w <claude pid>` you
+# started by hand; anything with other arguments (e.g. -d) is left alone.
 pat="caffeinate -i -w $pid( -t [0-9]+)?\$"
 if [ -e "$dir/main" ]; then
   # Main turn: no timeout, since Stop reliably ends it (and -w covers a crash).
