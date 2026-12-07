@@ -12,7 +12,8 @@
     "frontend-design@claude-plugins-official": false,
     "prompter@personal": true,
     "i-have-adhd@personal": true,
-    "impeccable@personal": false
+    "impeccable@personal": false,
+    "gopls-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "personal": {
@@ -29,6 +30,10 @@
           {
             "type": "command",
             "command": "bash ~/.dotfiles/claude/keep-awake.sh busy \"$PPID\""
+          },
+          {
+            "type": "command",
+            "command": "[ ! -x ~/.config/iterm2/cc-status ] || exec ~/.config/iterm2/cc-status"
           }
         ]
       }
@@ -39,6 +44,10 @@
           {
             "type": "command",
             "command": "bash ~/.dotfiles/claude/keep-awake.sh busy \"$PPID\""
+          },
+          {
+            "type": "command",
+            "command": "[ ! -x ~/.config/iterm2/cc-status ] || exec ~/.config/iterm2/cc-status"
           }
         ]
       }
@@ -49,6 +58,10 @@
           {
             "type": "command",
             "command": "bash ~/.dotfiles/claude/keep-awake.sh stop \"$PPID\""
+          },
+          {
+            "type": "command",
+            "command": "[ ! -x ~/.config/iterm2/cc-status ] || exec ~/.config/iterm2/cc-status"
           }
         ]
       }
@@ -69,6 +82,10 @@
           {
             "type": "command",
             "command": "bash ~/.dotfiles/claude/keep-awake.sh subagent-stop \"$PPID\""
+          },
+          {
+            "type": "command",
+            "command": "[ ! -x ~/.config/iterm2/cc-status ] || exec ~/.config/iterm2/cc-status"
           }
         ]
       }
@@ -79,6 +96,10 @@
           {
             "type": "command",
             "command": "bash ~/.dotfiles/claude/keep-awake.sh end \"$PPID\""
+          },
+          {
+            "type": "command",
+            "command": "[ ! -x ~/.config/iterm2/cc-status ] || exec ~/.config/iterm2/cc-status"
           }
         ]
       }
@@ -89,6 +110,50 @@
           {
             "type": "command",
             "command": "bash ~/.dotfiles/claude/keep-awake.sh busy \"$PPID\""
+          },
+          {
+            "type": "command",
+            "command": "[ ! -x ~/.config/iterm2/cc-status ] || exec ~/.config/iterm2/cc-status"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -x ~/.config/iterm2/cc-status ] || exec ~/.config/iterm2/cc-status"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -x ~/.config/iterm2/cc-status ] || exec ~/.config/iterm2/cc-status"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -x ~/.config/iterm2/cc-status ] || exec ~/.config/iterm2/cc-status"
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -x ~/.config/iterm2/cc-status ] || exec ~/.config/iterm2/cc-status"
           }
         ]
       }

@@ -24,3 +24,17 @@ if (( $+commands[flux] )); then
 fi
 
 [ -f /etc/rancher/k3s/k3s.yaml ] && export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+# Apps that save their config by writing a new file (iTerm2's Claude integration
+# did this to ~/.claude/settings.json) replace the symlink, and the file silently
+# stops tracking the repo.
+() {
+    local -a dotfile_links
+    local pair src
+    source ~/.dotfiles/links.zsh 2>/dev/null || return
+    for pair in $dotfile_links; do
+        src=~/.dotfiles/${pair%%:*}
+        [[ ! -e $src || $src -ef ${pair#*:} ]] ||
+            print -P "%F{yellow}dotfiles: ${pair#*:} is not linked to $src; merge any changes into the repo, then run install.sh%f"
+    done
+}
