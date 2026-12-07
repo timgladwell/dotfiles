@@ -28,12 +28,13 @@ case $event in
   end) rm -rf "$dir" ;;
 esac
 
-# Background Bash outlives the turn and has no completion hook, so the command
-# holds its own assertion for as long as its shell ($$ at run time) lives.
+# Background Bash and Monitor watches outlive the turn and have no completion
+# hook, so the command holds its own assertion for as long as its shell ($$ at run time) lives.
 # Prepending rather than wrapping in `bash -c` keeps the user's shell, its
 # functions and aliases, and needs no requoting.
 if [ "$event" = busy ]; then
-  jq -c 'select(.hook_event_name == "PreToolUse" and .tool_name == "Bash" and .tool_input.run_in_background == true
+  jq -c 'select(.hook_event_name == "PreToolUse"
+                and ((.tool_name == "Bash" and .tool_input.run_in_background == true) or .tool_name == "Monitor")
                 and (.tool_input.command | startswith("caffeinate ") | not))
          | {hookSpecificOutput: {hookEventName: "PreToolUse",
             updatedInput: (.tool_input + {command:
