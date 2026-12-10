@@ -59,7 +59,15 @@ force-pushes it. The re-signing itself is `resign-here`, which works on the
 current branch only: it rewrites the branch from its oldest unsigned commit up,
 including commits already pushed, and leaves the push to you.
 
-**Prefer changes that deploy via `git pull` alone.** Avoid changes that require a script to be run on each machine (e.g. running `install.sh` again, running `source ~/.zshrc` manually). Adding a brand-new symlinked file is the one exception — it requires a one-time `install.sh` run on each machine — so prefer extending existing tracked files over adding new ones where the choice is neutral.
+**Prefer changes that deploy via `git pull` alone, when it costs nothing
+else.** Maintainable code, good practice and the repo's conventions come first.
+Between approaches roughly equal on those, prefer the one that doesn't need
+something run on each machine, such as `install.sh` again (the usual cause is a
+new symlinked file) or `source ~/.zshrc` by hand. A new file doesn't always mean
+a new symlink: `.zshrc` can source it from `~/.dotfiles`, as it does
+`zsh/deployed-copy.zsh`. When the approach that avoids re-installing would
+compromise something, say what, and let the user decide whether to take it on
+as debt.
 
 ## Aliases — long-term goal
 
