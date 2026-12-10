@@ -21,23 +21,25 @@ sudo apt install -y git zsh
 
 ## Setup
 
-### macOS
-
-```sh
-git clone git@github.com:timgladwell/dotfiles.git ~/.dotfiles
-~/.dotfiles/install.sh
-```
-
-### Servers
-
-Servers have no SSH keys stored locally. Clone over HTTPS instead:
+Clone the repo to `~/.dotfiles` (the path is fixed: `install.sh`, `.zshrc` and
+`claude/settings.json` all refer to it) and run the installer:
 
 ```sh
 git clone https://github.com/timgladwell/dotfiles.git ~/.dotfiles
 ~/.dotfiles/install.sh
 ```
 
-`install.sh` installs Oh My Zsh if not already present, then creates symlinks for all tracked config files.
+Clone over HTTPS, not SSH. The repo is public, so fetching over HTTPS needs no
+credentials, while SSH always needs a key, even for a public repo. The hourly
+background update (see [Fetching updates](#fetching-updates)) runs unattended,
+so it can't rely on a key being available.
+
+`install.sh` installs Oh My Zsh if not already present, creates symlinks for all
+tracked config files, and disables pushes from `~/.dotfiles`.
+
+`~/.dotfiles` is the deployed copy: whatever it has checked out is live. To work
+on the dotfiles, use a separate clone, so in-flight changes don't leak into the
+machine's live config.
 
 ## Manual steps
 
@@ -128,10 +130,18 @@ This file is intentionally not tracked — signing and the `gh`-based credential
 
 ## Fetching updates
 
-A `git pull` is all that's needed — symlinked files update immediately with no further steps required:
+Updates are automatic. Each new interactive shell checks `~/.dotfiles` and, at
+most once an hour, fast-forwards it to `origin/main` in the background. The
+change applies from the next shell, except `claude/settings.json`, which running
+Claude Code sessions pick up straight away. Being offline is silent.
+
+The update only runs while the deployed copy is on `main`, clean, and has no
+commits of its own. Otherwise every new shell prints a yellow `dotfiles:`
+warning and the copy is left alone until it's put back on a clean `main`. To
+update right away instead of waiting:
 
 ```sh
-cd ~/.dotfiles && git pull
+git -C ~/.dotfiles pull --ff-only
 ```
 
 ## Ongoing maintenance

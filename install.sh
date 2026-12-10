@@ -113,6 +113,10 @@ for pair in "${dotfile_links[@]}"; do
     echo ""
 done
 
+# ~/.dotfiles is the deployed copy; changes are authored in a separate clone.
+git -C "$DOTFILES_DIR" remote set-url --push origin DISABLED
+echo -e "${GREEN}Pushes from $DOTFILES_DIR disabled (author changes in a separate clone).${NC}"
+
 echo -e "${GREEN}Dotfiles installation complete!${NC}"
 
 # Offer Homebrew package install (macOS only — Brewfile contains dev tooling, not appropriate for all machines)
