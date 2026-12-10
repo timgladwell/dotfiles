@@ -28,12 +28,23 @@ There are two distinct environments these dotfiles need to support. Changes must
 - zsh + Oh My Zsh installed (same shell setup as MacBook)
 - SSH auth via 1Password agent forwarding from the MacBook — no SSH keys stored on servers
 - Runs K3s with Flux CD for GitOps workloads
-- No committing or signing from servers — the dotfiles repo is the only repo intentionally synced here, via `git pull` only
+- Only a deployed copy, so no committing or signing here
 - No Karabiner, no Homebrew
 
 ## Deployment model
 
-Changes are authored and committed on the MacBook, merged to `main` via pull request, then deployed to servers with `git pull`. Because the repo files are symlinked to their target locations, a `git pull` is all that's needed — the updated files are live immediately with no further steps.
+`~/.dotfiles` is the deployed copy: every managed file is a symlink into it, so
+whatever it has checked out is live for every running shell and process. Keep
+it on a clean `main` and author changes in a separate working copy, so in-flight
+work never leaks into the machine's live config. Every copy other than the
+working copy is a deployed copy and read-only: only the working copy authors or
+pushes commits, and `install.sh` disables pushes from `~/.dotfiles`.
+
+Changes are merged to `main` via pull request, and each machine's
+`zsh/deployed-copy.zsh` (sourced by `.zshrc`) fast-forwards `~/.dotfiles` to `origin/main` in the background within the hour.
+A merge therefore reaches every machine without anyone running anything.
+Anything a fast-forward can't fix (deployed copy off `main`, dirty, or with
+commits of its own) prints a warning in every new shell instead.
 
 A GitHub ruleset on `main` requires a pull request (merge commits only), signed
 commits, and blocks force-pushes and deletion, with no bypass. Never commit
@@ -45,7 +56,7 @@ then re-signed in one session with `resign` — a shell function in
 oldest unsigned commit up, including commits already pushed (force-push the
 branch after).
 
-**Strongly prefer changes that deploy via `git pull` alone.** Avoid changes that require a script to be run on each machine (e.g. running `install.sh` again, running `source ~/.zshrc` manually). Adding a brand-new symlinked file is the one exception — it requires a one-time `install.sh` run on each machine — so prefer extending existing tracked files over adding new ones where the choice is neutral.
+**Prefer changes that deploy via `git pull` alone.** Avoid changes that require a script to be run on each machine (e.g. running `install.sh` again, running `source ~/.zshrc` manually). Adding a brand-new symlinked file is the one exception — it requires a one-time `install.sh` run on each machine — so prefer extending existing tracked files over adding new ones where the choice is neutral.
 
 ## Aliases — long-term goal
 
