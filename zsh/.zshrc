@@ -27,3 +27,6 @@ fi
 
 # Warn when the deployed copy drifts, and keep it up to date.
 source ~/.dotfiles/zsh/deployed-copy.zsh 2>/dev/null
+
+# resign: re-sign unsigned commits in any worktree of the current repo.
+source ~/.dotfiles/zsh/resign.zsh 2>/dev/null
