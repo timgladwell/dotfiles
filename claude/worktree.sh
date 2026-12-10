@@ -11,8 +11,9 @@
 # goes to stderr, and a non-zero exit fails the creation. Claude Code never
 # deletes the branch of a hook-made worktree, so remove does. Neither hook takes
 # a matcher: they run for every repo, so nothing here is repo-specific.
-# Not covered by the hook: .worktreeinclude isn't processed, and subagent
-# (isolation: worktree) worktrees are never removed by Claude Code.
+# Claude Code skips .worktreeinclude for hook-made worktrees, so create copies
+# those files itself. Subagent (isolation: worktree) worktrees are never removed
+# by Claude Code.
 set -euo pipefail
 exec 3>&1 1>&2 # stdout belongs to the returned path only
 
@@ -47,6 +48,18 @@ create)
     git -C "$main" worktree add "$dir" "$name"
   else
     git -C "$main" worktree add --no-track -b "$name" "$dir" "$base"
+  fi
+
+  # Per-repo local files (.env and the like): copy what matches .worktreeinclude
+  # and is also git-ignored, so a tracked file is never overwritten. Copies, not
+  # links, as Claude Code does. Only on creation: a reused worktree keeps its own.
+  if [ -f "$main/.worktreeinclude" ]; then
+    lsi() { git -C "$main" -c core.quotePath=false ls-files --others --ignored "$@" | sort; }
+    comm -12 <(lsi --exclude-from=.worktreeinclude) <(lsi --exclude-standard) |
+      while IFS= read -r f; do
+        mkdir -p "$dir/$(dirname "$f")" && cp -p "$main/$f" "$dir/$f"
+        echo "worktree.sh: copied $f"
+      done
   fi
   echo "$dir" >&3
   ;;
