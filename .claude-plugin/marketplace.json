@@ -32,8 +32,8 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Terryc21/prompter.git",
-        "ref": "v1.4.1",
-        "sha": "144f1945116b63aedd9b08d8228f373d67cd7848"
+        "ref": "v1.6.0",
+        "sha": "aad294528b8a67e84cdff8611c8f5211ba000adb"
       }
     },
     {
