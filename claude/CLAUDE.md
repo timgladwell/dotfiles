@@ -127,6 +127,14 @@ now, and are expected to change continuously as the repo does.
 comments are indistinguishable from theirs. Prefix every GitHub comment and
 review reply with: `🤖 *Posted by Claude via @<user>'s account.*`
 
+## Changing the global Claude Code config
+
+This file, `settings.json` and the other global Claude Code files come from
+timgladwell/dotfiles, and are never edited directly from a session in another
+repo. To change one, open an issue in timgladwell/dotfiles saying what should
+change and why; the change is made later, from a session in that repo, under
+its own `CLAUDE.md`.
+
 ## Where details live: source control, not memory
 
 Memory files are invisible to the user and not version-controlled. Never use
