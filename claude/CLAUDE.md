@@ -65,6 +65,21 @@ For a single trailing commit, `git commit --amend -S --no-edit` is simpler.
 `yubikey-agent` (Homebrew, PIV applet) is unrelated to this FIDO2 SSH signing
 setup and doesn't help here.
 
+## Git branch names
+
+A local branch and its remote branch always have the same name. An agent
+worktree's branch starts with a random name (`keen-petting-yeti`), so before
+its first push, rename it to the PR's branch name and push that:
+
+```sh
+git branch -m <name> && git push -u origin HEAD
+```
+
+Never push under another name with `HEAD:<name>`, and don't leave a branch
+tracking `origin/main`: tools that push the local name, such as `resign`, then
+land commits on a stray remote branch (timgladwell/template#26). Nothing
+enforces this yet (timgladwell/template#27).
+
 ## GitHub: pull requests, issues, and reference docs
 
 Three artefacts, three jobs. Do not collapse them into one.
