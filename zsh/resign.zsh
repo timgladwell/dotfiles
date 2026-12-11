@@ -99,6 +99,27 @@ resign() {
 	[ -z "$b" ] && return 1   # Ctrl-D
 	# --force-if-includes: a background fetch (an editor, a GUI client) can make
 	# the lease pass anyway; this also checks the remote tip is in our history.
-	(cd "${paths[REPLY]}" && resign-here && git push --force-with-lease --force-if-includes -u origin HEAD)
+	#
+	# Local and remote branch names must match, and a branch tracking another name
+	# (an agent's worktree branch pushed as HEAD:<pr-branch>) is renamed to match
+	# before signing. Without that, `origin HEAD` pushes to a new same-named
+	# branch and leaves the PR unsigned (timgladwell/template#26). Pushing to the
+	# upstream by name instead was tried and dropped: in git 2.56,
+	# --force-if-includes rejects every rewrite when the names differ, and the
+	# hand-rolled replacement it needed only existed to support a mismatch that
+	# shouldn't happen. The rename is the fix, so that reject can't come up here.
+	(cd "${paths[REPLY]}" || exit
+	local br up ans
+	br=$(git symbolic-ref --short HEAD)
+	up=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null)
+	if [ -n "$up" ] && [ "$up" != "origin/$br" ]; then
+		echo "$br tracks $up, but local and remote branch names must match."
+		# Only an origin upstream can be matched by a rename: the push goes to origin.
+		[[ $up == origin/* ]] || exit 1
+		read -r "ans?Rename $br to ${up#origin/} and carry on? [y/N] "
+		[[ $ans == [yY]* ]] || exit 1
+		git branch -m "${up#origin/}" || exit   # the upstream moves with the branch
+	fi
+	resign-here && git push --force-with-lease --force-if-includes -u origin HEAD)
 }
 
